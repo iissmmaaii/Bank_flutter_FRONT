@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:bankapp3/features/account/domain/entities/useraccount.dart';
 import 'package:bankapp3/features/account/presentation/pages/charge_amount_page.dart';
+import 'package:bankapp3/features/account/presentation/pages/settingpage.dart';
 import 'package:bankapp3/features/twofactorauthfeature/presentation/pages/googleautpage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,71 +13,76 @@ class UserAccountInfoWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF1E3A8A), Color(0xFF6B7280)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: BlocBuilder<AccountuserBloc, AccountuserState>(
-              builder: (context, state) {
-                return state is AccountLoading
-                    ? _buildLoadingIndicator()
-                    : state is AccountLoaded
-                    ? _buildUserInfo(context, state.account)
-                    : state is AccountError
-                    ? _buildError(state.message)
-                    : _buildNoData();
-              },
-            ),
-          ),
+    return Container(
+      // ✅ لا تستخدم Scaffold هنا
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFF1E3A8A), Color(0xFF6B7280)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
         ),
       ),
-      bottomNavigationBar: ClipRRect(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: BottomNavigationBar(
-            backgroundColor: Colors.white.withOpacity(0.2),
-            selectedItemColor: const Color(0xFF1E3A8A),
-            unselectedItemColor: Colors.white70,
-            showUnselectedLabels: true,
-            type: BottomNavigationBarType.fixed,
-            selectedLabelStyle: const TextStyle(
-              fontFamily: 'Cairo',
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
+      child: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: BlocBuilder<AccountuserBloc, AccountuserState>(
+                  builder: (context, state) {
+                    return state is AccountLoading
+                        ? _buildLoadingIndicator()
+                        : state is AccountLoaded
+                        ? _buildUserInfo(context, state.account)
+                        : state is AccountError
+                        ? _buildError(state.message)
+                        : _buildNoData();
+                  },
+                ),
+              ),
             ),
-            unselectedLabelStyle: const TextStyle(
-              fontFamily: 'Cairo',
-              fontSize: 12,
-            ),
-            items: const [
-              BottomNavigationBarItem(
-                icon: _AnimatedIcon(icon: Icons.security),
-                label: 'تفعيل Google Authenticator',
-              ),
-              BottomNavigationBarItem(
-                icon: _AnimatedIcon(icon: Icons.swap_horiz),
-                label: 'تحويل مبلغ',
-              ),
-              BottomNavigationBarItem(
-                icon: _AnimatedIcon(icon: Icons.add_circle),
-                label: 'إضافة أموال',
-              ),
-              BottomNavigationBarItem(
-                icon: _AnimatedIcon(icon: Icons.settings),
-                label: 'تغيير إعدادات الحساب',
-              ),
-            ],
-            onTap: (index) => _handleNavigation(context, index),
+            _buildBottomNavigationBar(context),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomNavigationBar(BuildContext context) {
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: BottomNavigationBar(
+          backgroundColor: Colors.white.withOpacity(0.2),
+          selectedItemColor: const Color(0xFF1E3A8A),
+          unselectedItemColor: Colors.white70,
+          showUnselectedLabels: true,
+          type: BottomNavigationBarType.fixed,
+          selectedLabelStyle: const TextStyle(
+            fontFamily: 'Cairo',
+            fontWeight: FontWeight.bold,
+            fontSize: 12,
           ),
+          unselectedLabelStyle: const TextStyle(
+            fontFamily: 'Cairo',
+            fontSize: 12,
+          ),
+          items: const [
+            BottomNavigationBarItem(
+              icon: _AnimatedIcon(icon: Icons.security),
+              label: 'تفعيل Google Authenticator',
+            ),
+            BottomNavigationBarItem(
+              icon: _AnimatedIcon(icon: Icons.swap_horiz),
+              label: 'تحويل مبلغ',
+            ),
+            BottomNavigationBarItem(
+              icon: _AnimatedIcon(icon: Icons.settings),
+              label: 'تغيير إعدادات الحساب',
+            ),
+          ],
+          onTap: (index) => _handleNavigation(context, index),
         ),
       ),
     );
@@ -109,32 +115,18 @@ class UserAccountInfoWidget extends StatelessWidget {
         );
         break;
       case 2:
-        _showSnackBar(context, 'جاري فتح صفحة إضافة الأموال...');
-        break;
-      case 3:
-        _showSnackBar(context, 'جاري فتح صفحة إعدادات الحساب...');
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder:
+                (_) => BlocProvider.value(
+                  value: context.read<AccountuserBloc>(),
+                  child: const SettingsPage(),
+                ),
+          ),
+        );
         break;
     }
-  }
-
-  void _showSnackBar(BuildContext context, String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          message,
-          style: const TextStyle(
-            fontFamily: 'Cairo',
-            fontSize: 16,
-            color: Colors.white,
-          ),
-          textAlign: TextAlign.center,
-        ),
-        backgroundColor: const Color(0xFF1E3A8A),
-        duration: const Duration(seconds: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
   }
 
   Widget _buildLoadingIndicator() {
@@ -181,17 +173,17 @@ class UserAccountInfoWidget extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _infoRow(Icons.person, '👤 الاسم', user.username),
+                  _infoRow(Icons.person, ' الاسم', user.username),
                   const Divider(color: Colors.grey, thickness: 1),
                   _infoRow(
                     Icons.phone,
-                    '📱 رقم الهاتف',
+                    '  رقم الهاتف',
                     user.phoneNumber ?? 'غير متاح',
                   ),
                   const Divider(color: Colors.grey, thickness: 1),
                   _infoRow(
                     Icons.credit_card,
-                    '💳 رقم البطاقة',
+                    ' رقم البطاقة',
                     user.cardNumber ?? 'غير متاح',
                   ),
                   const Divider(color: Colors.grey, thickness: 1),

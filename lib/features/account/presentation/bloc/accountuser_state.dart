@@ -13,7 +13,7 @@ class AccountLoaded extends AccountuserState {
 }
 
 class AccountUpdated extends AccountuserState {
-  final String message; // مثل "تم التحديث بنجاح"
+  final String message; 
   AccountUpdated(this.message);
 }
 

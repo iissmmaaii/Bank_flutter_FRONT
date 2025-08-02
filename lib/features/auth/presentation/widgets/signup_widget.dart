@@ -122,7 +122,7 @@ class _SignupFormState extends State<SignupForm> {
                         Navigator.pushNamed(
                           context,
                           '/recover',
-                        ); // ⬅️ يذهب إلى صفحة التحقق
+                        ); 
                       },
                       child: const Text('استرداد حساب'),
                     ),

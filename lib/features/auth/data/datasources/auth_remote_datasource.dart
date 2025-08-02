@@ -5,7 +5,7 @@ import 'dart:convert';
 
 class AuthRemoteDataSource {
   final http.Client client;
-  final String baseUrl = 'http://192.168.11.198:3001';
+  final String baseUrl = 'http://192.168.15.198:3001';
 
   AuthRemoteDataSource(this.client);
 
@@ -22,7 +22,7 @@ class AuthRemoteDataSource {
         'username': username,
         'email': email,
         'phoneNumber': phoneNumber,
-        'publicKey': publicKey, // Now sending PEM format
+        'publicKey': publicKey, 
       }),
     );
 

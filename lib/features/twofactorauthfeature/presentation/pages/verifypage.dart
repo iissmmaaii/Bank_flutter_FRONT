@@ -22,7 +22,6 @@ class Verify2FAPage extends StatelessWidget {
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(content: Text("تم التحقق بنجاح!")),
                     );
-                    // إذا تريد تحويل المستخدم بعد التحقق
                     Navigator.pushReplacementNamed(context, '/login');
                   } else if (state is TwofactorError) {
                     ScaffoldMessenger.of(

@@ -51,7 +51,6 @@ class LoginView extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
 
-                // ✅ نستخدم Builder لضمان صلاحية context
                 Builder(
                   builder:
                       (context) => ElevatedButton(
@@ -65,11 +64,10 @@ class LoginView extends StatelessWidget {
                               LoginCompleted(
                                 userId: state.userId,
                                 challenge: state.challenge,
-                                deviceToken: token, // ✅ أرسل التوكن
+                                deviceToken: token, 
                               ),
                             );
                           } catch (e) {
-                            print('❌ خطأ في جلب التوكن: $e');
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text('حدث خطأ أثناء المصادقة'),
@@ -93,7 +91,6 @@ class LoginView extends StatelessWidget {
           );
         }
 
-        // العرض العادي قبل طلب المصادقة
         return Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,

@@ -91,18 +91,13 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
       final privateKey = _parsePrivateKeyFromPem(privateKeyString);
 
-      // Use the challenge as a plain string (Base64 URL-safe format without padding)
       String challengeString = event.challenge;
-      // Remove padding (=) to match Backend's format
       challengeString = challengeString.replaceAll('=', '');
 
-      // Debug: Print the challenge to verify its format
       debugPrint('Challenge to sign (without padding): $challengeString');
 
-      // Sign the challenge as a plain UTF-8 string
       final challengeBytes = utf8.encode(challengeString);
 
-      // Debug: Print the encoded challenge bytes
       debugPrint(
         'Encoded Challenge Bytes (UTF-8): ${challengeBytes.toString()}',
       );
@@ -113,7 +108,6 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       final signature = signer.generateSignature(challengeBytes).bytes;
       final signatureBase64 = base64Encode(signature);
 
-      // Debug: Print the signature to verify
       debugPrint('Generated Signature: $signatureBase64');
 
       final result = await loginFinishUseCase.execute(
@@ -129,8 +123,6 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         }),
       );
     } catch (e, stacktrace) {
-      debugPrint('❌ Exception: $e');
-      debugPrint('📚 StackTrace: $stacktrace');
       emit(LoginError('حدث خطأ أثناء تسجيل الدخول: $e'));
     }
   }
@@ -139,7 +131,6 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     try {
       if (pemString.isEmpty ||
           !pemString.contains('-----BEGIN RSA PRIVATE KEY-----')) {
-        debugPrint('🔐 المفتاح المستلم غير صالح: $pemString');
         throw FormatException('المفتاح الخاص غير صالح أو فارغ');
       }
 
@@ -156,7 +147,6 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
       final base64 = lines.join('').trim();
       if (base64.isEmpty || !RegExp(r'^[A-Za-z0-9+/=]+$').hasMatch(base64)) {
-        debugPrint('🔐 سلسلة Base64 غير صالحة: $base64');
         throw FormatException('سلسلة Base64 غير صالحة: $base64');
       }
 
@@ -165,7 +155,6 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
       final topLevel = asn1Parser.nextObject();
       if (topLevel is! ASN1Sequence) {
-        debugPrint('🔐 المفتاح ليس بصيغة ASN1Sequence: $topLevel');
         throw FormatException('المفتاح الخاص ليس بصيغة ASN1Sequence');
       }
 
@@ -178,7 +167,6 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       } else if (topLevelSeq.elements[0] is ASN1Integer) {
         privateKeySeq = topLevelSeq;
       } else {
-        debugPrint('🔐 بنية المفتاح الخاص غير معترف بها: $topLevelSeq');
         throw FormatException('لم يتم التعرف على بنية المفتاح الخاص');
       }
 
@@ -194,8 +182,6 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         q.valueAsBigInteger,
       );
     } catch (e) {
-      debugPrint('🔐 خطأ أثناء تحليل المفتاح الخاص: $e');
-      debugPrint('🔐 المفتاح المستلم: $pemString');
       throw FormatException('حدث خطأ أثناء تحليل المفتاح الخاص: $e');
     }
   }

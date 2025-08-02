@@ -47,16 +47,13 @@ import 'package:http/http.dart' as http;
 final sl = GetIt.instance;
 
 Future<void> init() async {
-  // External dependencies
   sl.registerLazySingleton(() => FlutterSecureStorage());
   sl.registerLazySingleton(() => LocalAuthentication());
   sl.registerLazySingleton(() => http.Client());
   sl.registerLazySingleton(() => Connectivity());
 
-  // Network Info
   sl.registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(sl()));
 
-  // Auth Data Sources
   sl.registerLazySingleton<AuthLocalDataSource>(
     () => AuthLocalDataSource(sl()),
   );
@@ -64,12 +61,10 @@ Future<void> init() async {
     () => AuthRemoteDataSource(sl()),
   );
 
-  // Auth Repository
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(sl(), sl(), sl()),
   );
 
-  // Auth Use Cases
   sl.registerLazySingleton(() => LoginStartUseCase(sl()));
   sl.registerLazySingleton(() => LoginFinishUseCase(sl()));
   sl.registerLazySingleton(() => SignupUseCase(sl()));
@@ -77,7 +72,6 @@ Future<void> init() async {
     () => HttpHeadersProvider(authLocalDataSource: sl()),
   );
 
-  // Auth Blocs
   sl.registerFactory(
     () => LoginBloc(
       loginStartUseCase: sl(),
@@ -97,7 +91,6 @@ Future<void> init() async {
     ),
   );
 
-  // Account Data Sources
   sl.registerLazySingleton<Accountlocaldatasource>(
     () => Accountlocaldatasource(storage: sl()),
   );
@@ -105,7 +98,6 @@ Future<void> init() async {
     () => AccountRemoteDataSource(client: sl(), headersProvider: sl()),
   );
 
-  // Account Repository
   sl.registerLazySingleton<AccountRepositry>(
     () => Accountrepositoryimp(
       remoteDataSource: sl(),
@@ -114,14 +106,12 @@ Future<void> init() async {
     ),
   );
 
-  // Account UseCases
   sl.registerLazySingleton(() => ChangeEmail(accountRepositry: sl()));
   sl.registerLazySingleton(() => ChangeName(accountRepositry: sl()));
   sl.registerLazySingleton(() => ChangeNumber(accountRepositry: sl()));
   sl.registerLazySingleton(() => ChargeAnotherAcoount(accountRepositry: sl()));
   sl.registerLazySingleton(() => GetInfo(accountRepositry: sl()));
 
-  // Account Bloc (مع إضافة localDataSourceAccount)
   sl.registerFactory(
     () => AccountuserBloc(
       sl(), // changeEmail
@@ -134,10 +124,8 @@ Future<void> init() async {
     ),
   );
 
-  // Alert Bloc
   sl.registerFactory(() => AlertBloc(sl(), sl()));
 
-  // Payment Repository
   sl.registerLazySingleton<PaymentRepository>(
     () => PaymentRepositoryImpl(sl()),
   );
@@ -145,46 +133,37 @@ Future<void> init() async {
     () => Paymetremotedatasource(client: sl(), headersProvider: sl()),
   );
 
-  // Payment UseCases
   sl.registerLazySingleton(
     () => Approvepaymentusecase(paymentRepository: sl()),
   );
   sl.registerLazySingleton(() => RejectPayment(sl()));
 
-  // Notification Local Data Source
   sl.registerLazySingleton<NotificationLocalDataSource>(
     () => NotificationLocalDataSourceImpl.instance,
   );
 
-  // Notification Repository
   sl.registerLazySingleton<NotificationRepository>(
     () => NotificationRepositoryImpl(localDataSource: sl()),
   );
 
-  // Notification UseCases
   sl.registerLazySingleton(() => GetNotificationsUseCase(sl()));
   sl.registerLazySingleton(() => SaveNotificationUseCase(sl()));
   sl.registerLazySingleton(() => UpdateNotificationStatusUseCase(sl()));
 
-  // Notification Bloc
   sl.registerLazySingleton(() => NotificationBloc(sl(), sl(), sl()));
 
-  // Two Factor Auth Data Source
   sl.registerLazySingleton<AuthenticatorRemoteDataSource>(
     () =>
         AuthenticatorRemoteDataSourceImpl(client: sl(), headersProvider: sl()),
   );
 
-  // Two Factor Auth Repository
   sl.registerLazySingleton<AuthenticatorRepository>(
     () => AuthenticatorRepositoryImpl(remoteDataSource: sl()),
   );
 
-  // Two Factor Auth Use Cases
   sl.registerLazySingleton(() => Getsecretusecase(repository: sl()));
   sl.registerLazySingleton(() => VerifyOtpUsecase(repository: sl()));
 
-  // Two Factor Auth Bloc
   sl.registerFactory(
     () => TwofactorauthfeatureBloc(
       getSecretUsecase: sl(),

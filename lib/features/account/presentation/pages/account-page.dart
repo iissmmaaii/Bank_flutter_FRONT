@@ -43,10 +43,14 @@ class AccountPage extends StatelessWidget {
                 );
               },
             ),
-            IconButton(
-              icon: const Icon(Icons.refresh, color: Colors.white),
-              onPressed: () {
-                context.read<AccountuserBloc>().add(GetAccountInfoEvent());
+            Builder(
+              builder: (context) {
+                return IconButton(
+                  icon: const Icon(Icons.refresh, color: Colors.white),
+                  onPressed: () {
+                    context.read<AccountuserBloc>().add(GetAccountInfoEvent());
+                  },
+                );
               },
             ),
           ],

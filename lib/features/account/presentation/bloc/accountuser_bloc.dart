@@ -1,8 +1,6 @@
-// ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:bankapp3/features/account/data/datasource/accountlocaldatasource.dart';
 import 'package:bankapp3/features/auth/data/datasources/auth_local_datasource.dart';
 import 'package:bloc/bloc.dart';
-// ignore: depend_on_referenced_packages
 import 'package:meta/meta.dart';
 
 import 'package:bankapp3/features/account/domain/entities/useraccount.dart';
@@ -47,7 +45,6 @@ class AccountuserBloc extends Bloc<AccountuserEvent, AccountuserState> {
     emit(AccountLoading());
 
     try {
-      // هنا نستخدم التابع القديم للحصول على userId كـ String
       final userIdString = await localDataSource.getUserId();
 
       if (userIdString != null && userIdString.isNotEmpty) {
@@ -115,7 +112,6 @@ class AccountuserBloc extends Bloc<AccountuserEvent, AccountuserState> {
     emit(AccountLoading());
 
     try {
-      // جلب رقم البطاقة باستخدام التابع القديم getCardNumber()
       final senderCardNumber = await localDataSourceAccount.getCardNumber();
 
       if (senderCardNumber == null || senderCardNumber.isEmpty) {

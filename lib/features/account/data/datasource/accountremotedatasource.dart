@@ -1,4 +1,3 @@
-// lib/features/account/data/datasources/account_remote_datasource.dart
 
 import 'dart:convert';
 import 'package:http/http.dart' as http;
@@ -7,7 +6,7 @@ import 'package:bankapp3/features/account/data/models/useraccountmodel.dart';
 import 'package:bankapp3/core/network/http_headers_provider.dart';
 
 class AccountRemoteDataSource {
-  final String baseUrl = 'http://192.168.11.198:3001';
+  final String baseUrl = 'http://192.168.15.198:3001';
   final http.Client client;
   final HttpHeadersProvider headersProvider;
 
@@ -25,33 +24,28 @@ class AccountRemoteDataSource {
       body: jsonEncode({'userId': id}),
     );
 
-    print('📥 الاستجابة - الحالة: ${response.statusCode}');
-    print('📥 جسم الاستجابة: ${response.body}');
+
 
     if (response.statusCode == 200) {
       try {
         final decodedBody = jsonDecode(response.body);
-        print('🔍 الاستجابة بعد التحليل: $decodedBody');
         return UserAccountModel.fromJson(decodedBody);
       } catch (e) {
-        print('❌ خطأ في تحليل الاستجابة: $e');
         rethrow;
       }
     } else {
       final error = jsonDecode(response.body)?['error'] ?? 'Unknown error';
-      print('❌ خطأ من السيرفر: $error');
       throw error;
     }
   }
 
-  // تغيير الاسم
   Future<String> changeName({required String name}) async {
     final headers = await headersProvider.getAuthHeaders();
 
     final response = await client.post(
-      Uri.parse('$baseUrl/changename'),
+      Uri.parse('$baseUrl/change-name'),
       headers: headers,
-      body: jsonEncode({'newName': name}), // ✅ مطابق للباك
+      body: jsonEncode({'newName': name}), 
     );
 
     if (response.statusCode == 200) {
@@ -61,14 +55,13 @@ class AccountRemoteDataSource {
     }
   }
 
-  // تغيير الإيميل
   Future<String> changeEmail({required String email}) async {
     final headers = await headersProvider.getAuthHeaders();
 
     final response = await client.post(
-      Uri.parse('$baseUrl/changeemail'),
+      Uri.parse('$baseUrl/change-email'),
       headers: headers,
-      body: jsonEncode({'newEmail': email}), // ✅ مطابق للباك
+      body: jsonEncode({'newEmail': email}), 
     );
 
     if (response.statusCode == 200) {
@@ -78,14 +71,13 @@ class AccountRemoteDataSource {
     }
   }
 
-  // تغيير الرقم
   Future<String> changePhoneNumber({required String number}) async {
     final headers = await headersProvider.getAuthHeaders();
 
     final response = await client.post(
-      Uri.parse('$baseUrl/changephonenumber'),
+      Uri.parse('$baseUrl/change-phone'),
       headers: headers,
-      body: jsonEncode({'newPhoneNumber': number}), // ✅ مطابق للباك
+      body: jsonEncode({'newPhoneNumber': number}), 
     );
 
     if (response.statusCode == 200) {
@@ -95,11 +87,10 @@ class AccountRemoteDataSource {
     }
   }
 
-  // تحويل من حساب لحساب
   Future<String> chargeAnotherAccount({
     required String cardNumber1,
     required String cardNumber2,
-    required String amount, // لأنه بيروح كـ string حسب الباك
+    required String amount, 
   }) async {
     final headers = await headersProvider.getAuthHeaders();
 
@@ -109,11 +100,10 @@ class AccountRemoteDataSource {
       body: jsonEncode({
         'cardNumber1': cardNumber1,
         'cardNumber2': cardNumber2,
-        'ammount': amount, // ✅ مطابق للباك
+        'ammount': amount, 
       }),
     );
-    print('📥 الاستجابة - الحالة: ${response.statusCode}');
-    print('📥 جسم الاستجابة: ${response.body}');
+  
 
     if (response.statusCode == 200) {
       return 'true';

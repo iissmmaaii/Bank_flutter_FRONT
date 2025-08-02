@@ -15,11 +15,9 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
   NotificationBloc(this.getUseCase, this.saveUseCase, this.updateUseCase)
     : super(NotificationInitial()) {
     on<LoadNotifications>((event, emit) async {
-      print('Loading notifications...');
       emit(NotificationLoading());
       try {
         final data = await getUseCase.execute();
-        print('Loaded notifications count: ${data.length}');
         emit(NotificationLoaded(data));
       } catch (e) {
         print('Error loading notifications: $e');
@@ -27,7 +25,6 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
     });
 
     on<AddNotification>((event, emit) async {
-      print('Adding notification: ${event.notification.title}');
       try {
         await saveUseCase.execute(event.notification);
         add(LoadNotifications());

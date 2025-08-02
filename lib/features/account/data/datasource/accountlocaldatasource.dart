@@ -15,7 +15,6 @@ class Accountlocaldatasource {
   Accountlocaldatasource({required FlutterSecureStorage storage})
     : _storage = storage;
 
-  /// تخزن بيانات المستخدم في التخزين المحلي الآمن
   Future<Unit> cacheuserinfo(UserAccount info) async {
     try {
       await _storage.write(key: 'user_id', value: info.id.toString());
@@ -35,7 +34,6 @@ class Accountlocaldatasource {
     }
   }
 
-  /// يستخرج بيانات المستخدم المخزنة محليًا
   Future<UserAccount> getCachedUserInfo() async {
     try {
       final id = int.parse(await _storage.read(key: 'user_id') ?? '0');
@@ -54,9 +52,9 @@ class Accountlocaldatasource {
 
       return UserAccountModel(
         id: id,
-        cardNumber: card.isEmpty ? null : card, // تحويل إلى null إذا كان فارغ
+        cardNumber: card.isEmpty ? null : card, 
         phoneNumber:
-            phone.isEmpty ? null : phone, // تحويل إلى null إذا كان فارغ
+            phone.isEmpty ? null : phone, 
         username: name,
         money: money,
       );

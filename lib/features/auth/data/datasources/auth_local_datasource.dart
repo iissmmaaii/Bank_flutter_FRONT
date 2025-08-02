@@ -14,7 +14,6 @@ class AuthLocalDataSource {
 
   Future<Unit> cachePrivateKey(String privateKey, String userId) async {
     try {
-      print('🔐 سيتم تخزين المفتاح للمستخدم $userId:\n$privateKey');
       await _storage.write(key: 'private_key_$userId', value: privateKey);
 
       return unit;
@@ -28,7 +27,6 @@ class AuthLocalDataSource {
   Future<String?> getPrivateKey(String userId) async {
     try {
       final privateKey = await _storage.read(key: 'private_key_$userId');
-      print('📥 تم تحميل المفتاح للمستخدم $userId:\n$privateKey');
 
       if (privateKey == null) {
         throw EmptyCacheException(

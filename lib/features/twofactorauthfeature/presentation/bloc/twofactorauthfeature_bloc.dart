@@ -103,12 +103,9 @@ class TwofactorauthfeatureBloc
           return;
         }
 
-        print("البريد الإلكتروني: $email");
         final secret = await getSecretUsecase.excute(email);
-        print("تم استرجاع المفتاح السري بنجاح");
         emit(TwofactorSecretLoaded(secret: secret));
       } catch (e) {
-        print("خطأ أثناء جلب المفتاح: $e");
         emit(TwofactorError(message: 'فشل في جلب المفتاح السري'));
       }
     });
@@ -180,10 +177,6 @@ class TwofactorauthfeatureBloc
           emit(TwofactorError(message: 'تحليل المفتاح فشل قبل التخزين: $e'));
           return;
         }
-        print('🔵 Sending OTP: ${event.otp}');
-        print('📧 Email: ${event.email}');
-        print('📱 Phone: ${event.phoneNumber}');
-        print('🔑 PublicKey: $publicKeyPem');
 
         final result = await verifyOtpUsecase.execute(
           otp: event.otp,
@@ -191,11 +184,9 @@ class TwofactorauthfeatureBloc
           phoneNumber: event.phoneNumber,
           publickey: publicKeyPem,
         );
-        print('Verify OTP Result: $result'); // طباعة الـ result
         await result.fold(
           (failure) async {
-            print('Verify OTP Failure: ');
-            emit(TwofactorError(message: "رمز المصادقة خطاطئ"));
+            emit(TwofactorError(message: "رمز المصادقة خاطئ"));
           },
           (user) async {
             print('Verify OTP Success: User ID ${user.id}');
@@ -213,7 +204,6 @@ class TwofactorauthfeatureBloc
           },
         );
       } catch (e) {
-        print('Verify OTP Exception: $e');
         emit(TwofactorError(message: 'فشل في التحقق من الرمز: $e'));
       }
     });
